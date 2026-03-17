@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluación: Conversión de Unidades</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #f4f6f9; color: #1a1a1a; padding: 24px 16px 48px; }
+  .container { max-width: 820px; margin: 0 auto; }
+
+  .title-block { text-align: center; margin-bottom: 28px; }
+  .title-block h1 { font-size: 24px; font-weight: 700; color: #1a1a1a; margin-bottom: 16px; }
+  .fields { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; font-size: 14px; color: #444; }
+  .fields label { display: flex; align-items: center; gap: 6px; }
+  .fields input[type="text"] {
+    border: none; border-bottom: 1.5px solid #888;
+    background: transparent; font-size: 14px; color: #1a1a1a;
+    outline: none; padding: 2px 4px; width: 160px;
+  }
+  .fields input[type="text"]:focus { border-bottom-color: #1565a7; }
+
+  .score-bar {
+    display: none; background: #fff; border: 1.5px solid #ccc;
+    border-radius: 10px; padding: 14px 20px;
+    margin-bottom: 20px; align-items: center; gap: 16px;
+  }
+  .score-bar.visible { display: flex; }
+  .score-num { font-size: 30px; font-weight: 700; color: #1a1a1a; }
+  .score-label { font-size: 13px; color: #666; }
+
+  .section { margin-bottom: 24px; }
+  .section-header {
+    padding: 10px 16px; border-radius: 8px;
+    font-size: 15px; font-weight: 700; margin-bottom: 10px;
+  }
+
+  .exercise {
+    background: #fff; border: 1px solid #ddd; border-radius: 8px;
+    padding: 14px 16px; margin-bottom: 8px;
+  }
+  .ex-question { font-size: 15px; margin-bottom: 10px; line-height: 1.5; }
+  .ex-question strong { font-weight: 700; }
+  .answer-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .answer-row input[type="number"] {
+    border: 1.5px solid #bbb; border-radius: 6px;
+    padding: 6px 10px; font-size: 14px; width: 130px;
+    outline: none; background: #fafafa;
+  }
+  .answer-row input[type="number"]:focus { border-color: #1565a7; background: #fff; }
+  .answer-unit { font-size: 13px; color: #555; }
+  .btn-check {
+    padding: 7px 16px; font-size: 13px; font-weight: 600;
+    border-radius: 6px; border: 1.5px solid #bbb;
+    background: #fff; cursor: pointer; color: #1a1a1a;
+    transition: background 0.15s;
+  }
+  .btn-check:hover { background: #f0f0f0; }
+  .btn-check:active { transform: scale(0.97); }
+
+  .feedback {
+    display: none; font-size: 13px; margin-top: 8px;
+    padding: 7px 12px; border-radius: 6px;
+  }
+  .feedback.correct { display: block; background: #e6f4e0; color: #256320; border: 1px solid #b2d9a8; }
+  .feedback.wrong   { display: block; background: #fdeaea; color: #9b2020; border: 1px solid #f0b0b0; }
+
+  .btn-showall {
+    display: block; margin: 24px auto 0;
+    padding: 11px 32px; font-size: 14px; font-weight: 700;
+    border-radius: 8px; border: 1.5px solid #888;
+    background: #fff; cursor: pointer; color: #1a1a1a;
+  }
+  .btn-showall:hover { background: #f0f0f0; }
+
+  .s-longitud   .section-header { background: #D6E8F7; color: #1565A7; }
+  .s-superficie .section-header { background: #D9EDD5; color: #2A6319; }
+  .s-volumen    .section-header { background: #E5E0F9; color: #3C2C90; }
+  .s-capacidad  .section-header { background: #FDF0D5; color: #7A4A0A; }
+  .s-masa       .section-header { background: #FAE9E0; color: #7A2A10; }
+  .s-volcap     .section-header { background: #FAE5EF; color: #7A2045; }
+
+  @media print {
+    .btn-check, .btn-showall { display: none; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="title-block">
+    <h1>EVALUACIÓN: CONVERSIÓN DE UNIDADES</h1>
+    <div class="fields">
+      <label>Nombre: <input type="text" placeholder="___________________________"></label>
+      <label>Fecha: <input type="text" style="width:120px" placeholder="__________"></label>
+      <label>Curso: <input type="text" style="width:100px" placeholder="________"></label>
+    </div>
+  </div>
+
+  <div class="score-bar" id="scorebar">
+    <div class="score-num" id="score-num">0 / 18</div>
+    <div class="score-label">respuestas correctas</div>
+  </div>
+
+  <!-- LONGITUD -->
+  <div class="section s-longitud">
+    <div class="section-header">📏 LONGITUD</div>
+
+    <div class="exercise">
+      <div class="ex-question">1. Convierte <strong>3.5 km</strong> a metros (m).</div>
+      <div class="answer-row">
+        <input type="number" id="inp0" placeholder="tu respuesta">
+        <span class="answer-unit">m</span>
+        <button class="btn-check" onclick="check(0)">Verificar</button>
+      </div>
+      <div class="feedback" id="fb0"></div>
+    </div>
+
+    <div class="exercise">
+      <div class="ex-question">2. Convierte <strong>450 cm</strong> a metros (m).</div>
+      <div class="answer-row">
+        <input type="number" id="inp1" placeholder="tu respuesta">
+        <span class="answer-unit">m</span>
+        <button class="btn-check" onclick="check(1)">Verificar</button>
+      </div>
+      <div class="feedback" id="fb1"></div>
+    </div>
+
+    <div class="exercise">
+      <div class="ex-question">3. Convierte <strong>2.8 m</strong> a centímetros (cm).</div>
+      <div class="answer-row">
+        <input type="number" id="inp2" placeholder="tu respuesta">
+        <span class="answer-unit">cm</span>
+        <button class="btn-check" onclick="check(2)">Verificar</button>
+      </div>
+      <div class="feedback" id="fb2"></div>
+    </div>
+  </div>
+
+  <!-- SUPERFICIE -->
+  <div class="section s-superficie">
+    <div class="section-header">⬛ SUPERFICIE</div>
+
+    <div class="exercise">
+      <div class="ex-question">4. Convierte <strong>5 m²</strong> a centímetros cuadrados (cm²).</div>
+      <div class="answer-row">
+        <input type="number" id="inp3" placeholder="tu respuesta">
+        <span class="answer-unit">cm²</span>
+        <button class="btn-check" onclick="check(3)">Verificar</button>
+      </div>
+      <div class="feedback" id="fb3"></div>
+    </div>
+
+    <div class="exercise">
+      <div class="ex-question">5. Convierte <strong>3 km²</strong> a metros cuadrados (m²).</div>
+      <div class="answer-row">
+        <input type="number" id="inp4" placeholder="tu respuesta">
+        <span class="answer-unit">m²</span>
+        <button class="btn-check" onclick="check(4)">Verificar</button>
+      </div>
+      <div class="feedback" id="fb4"></div>
+    </div>
+
+    <div class="exercise">
+      <div class="ex-question">6. Convierte <strong>75,000 cm²</strong> a metros cuadrados (m²).</div>
+      <div class="answer-row">
+        <input type="number" id="inp5" placeholder="tu respuesta">
+        <span class="answer-unit">m²</span>
+        <button class="btn-check" onclick="check(5)">Verificar</button>
+      </div>
+      <div class="feedback" id="fb5"></div>
+    </div>
+  </div>
+
+  <!-- VOLUMEN -->
+  <div class="section s-volumen">
+    <div class="section-header">📦 VOLUMEN</div>
+
+    <div class="exercise">
+      <div class="ex-question">7. Convierte <strong>4 m³</strong> a centímetros cúbicos (cm³).</div>
+      <div class="answer-row">
+        <input type="number" id="inp6" placeholder="tu respuesta">
+        <span class="answer-unit">cm³</span>
+        <button class="btn-check" onclick="check(6)">Verificar</button>
+      </div>
+      <div class="feedback" id="fb6"></div>
+    </div>
+
+    <div class="exercise">
+      <div class="ex-question">8. Convierte <strong>500,000 cm³</strong> a metros cúbicos (m³).</div>
+      <div class="answer-row">
+        <input type="number" id="inp7" placeholder="tu respuesta">
+        <span class="answer-unit">m³</span>
+        <button class="btn-check" onclick="check(7)">Verificar</button>
+      </div>
+      <div class="feedback" id="fb7"></div>
+    </div>
+
+    <div class="exercise">
+      <div class="ex-question">9. Convierte <strong>2.5 dm³</strong> a centímetros cúbicos (cm³).</div>
+      <div class="answer-row">
+        <input type="number" id="inp8" placeholder="tu respuesta">
+        <span class="answer-unit">cm³</span>
+        <button class="btn-check" onclick="check(8)">Verificar</button>
+      </div>
+      <div class="feedback" id="fb8"></div>
+    </div>
+  </div>
+
+  <!-- CAPACIDAD -->
+  <div class="section s-capacidad">
+    <div class="section-header">🧴 CAPACIDAD</div>
+
+    <div class="exercise">
+      <div class="ex-question">10. Convierte <strong>3.5 L</strong> a mililitros (mL).</div>
+      <div class="answer-row">
+        <input type="number" id="inp9" placeholder="tu respuesta">
+        <span class="answer-unit">mL</span>
+        <button class="btn-check" onclick="check(9)">Verificar</button>
+      </div>
+      <div class="feedback" id="fb9"></div>
+    </div>
+
+    <div class="exercise">
+      <div class="ex-question">11. Convierte <strong>250 cL</strong> a litros (L).</div>
+      <div class="answer-row">
+        <input type="number" id="inp10" placeholder="tu respuesta">
+        <span class="answer-unit">L</span>
+        <button class="btn-check" onclick="check(10)">Verificar</button>
+      </div>
+      <div class="feedback" id="fb10"></div>
+    </div>
+
+    <div class="exercise">
+      <div class="ex-question">12. Convierte <strong>4,500 mL</strong> a litros (L).</div>
+      <div class="answer-row">
+        <input type="number" id="inp11" placeholder="tu respuesta">
+        <span class="answer-unit">L</span>
+        <button class="btn-check" onclick="check(11)">Verificar</button>
+      </div>
+      <div class="feedback" id="fb11"></div>
+    </div>
+  </div>
+
+  <!-- MASA -->
+  <div class="section s-masa">
+    <div class="section-header">⚖️ MASA</div>
+
+    <div class="exercise">
+      <div class="ex-question">13. Convierte <strong>6.2 kg</strong> a gramos (g).</div>
+      <div class="answer-row">
+        <input type="number" id="inp12" placeholder="tu respuesta">
+        <span class="answer-unit">g</span>
+        <button class="btn-check" onclick="check(12)">Verificar</button>
+      </div>
+      <div class="feedback" id="fb12"></div>
+    </div>
+
+    <div class="exercise">
+      <div class="ex-question">14. Convierte <strong>850 g</strong> a kilogramos (kg).</div>
+      <div class="answer-row">
+        <input type="number" id="inp13" placeholder="tu respuesta">
+        <span class="answer-unit">kg</span>
+        <button class="btn-check" onclick="check(13)">Verificar</button>
+      </div>
+      <div class="feedback" id="fb13"></div>
+    </div>
+
+    <div class="exercise">
+      <div class="ex-question">15. Convierte <strong>3.2 t</strong> a kilogramos (kg). <span style="color:#888;font-size:13px">(t = tonelada métrica)</span></div>
+      <div class="answer-row">
+        <input type="number" id="inp14" placeholder="tu respuesta">
+        <span class="answer-unit">kg</span>
+        <button class="btn-check" onclick="check(14)">Verificar</button>
+      </div>
+      <div class="feedback" id="fb14"></div>
+    </div>
+  </div>
+
+  <!-- VOLUMEN ↔ CAPACIDAD -->
+  <div class="section s-volcap">
+    <div class="section-header">🔄 VOLUMEN ↔ CAPACIDAD</div>
+
+    <div class="exercise">
+      <div class="ex-question">16. Convierte <strong>7 dm³</strong> a litros (L). <span style="color:#888;font-size:13px">(1 dm³ = 1 L)</span></div>
+      <div class="answer-row">
+        <input type="number" id="inp15" placeholder="tu respuesta">
+        <span class="answer-unit">L</span>
+        <button class="btn-check" onclick="check(15)">Verificar</button>
+      </div>
+      <div class="feedback" id="fb15"></div>
+    </div>
+
+    <div class="exercise">
+      <div class="ex-question">17. Convierte <strong>3,500 mL</strong> a decímetros cúbicos (dm³).</div>
+      <div class="answer-row">
+        <input type="number" id="inp16" placeholder="tu respuesta">
+        <span class="answer-unit">dm³</span>
+        <button class="btn-check" onclick="check(16)">Verificar</button>
+      </div>
+      <div class="feedback" id="fb16"></div>
+    </div>
+
+    <div class="exercise">
+      <div class="ex-question">18. Una piscina tiene un volumen de <strong>0.8 m³</strong>. ¿Cuántos litros de agua caben? <span style="color:#888;font-size:13px">(1 m³ = 1,000 L)</span></div>
+      <div class="answer-row">
+        <input type="number" id="inp17" placeholder="tu respuesta">
+        <span class="answer-unit">L</span>
+        <button class="btn-check" onclick="check(17)">Verificar</button>
+      </div>
+      <div class="feedback" id="fb17"></div>
+    </div>
+  </div>
+
+  <button class="btn-showall" onclick="showAll()">Ver todas las respuestas</button>
+
+</div>
+
+<script>
+const answers = [3500, 4.5, 280, 50000, 3000000, 7.5, 4000000, 0.5, 2500, 3500, 2.5, 4.5, 6200, 0.85, 3200, 7, 3.5, 800];
+const hints = [
+  "3.5 × 1,000 = 3,500 m   (1 km = 1,000 m)",
+  "450 ÷ 100 = 4.5 m   (1 m = 100 cm)",
+  "2.8 × 100 = 280 cm   (1 m = 100 cm)",
+  "5 × 10,000 = 50,000 cm²   (1 m² = 10,000 cm²)",
+  "3 × 1,000,000 = 3,000,000 m²   (1 km² = 1,000,000 m²)",
+  "75,000 ÷ 10,000 = 7.5 m²   (1 m² = 10,000 cm²)",
+  "4 × 1,000,000 = 4,000,000 cm³   (1 m³ = 1,000,000 cm³)",
+  "500,000 ÷ 1,000,000 = 0.5 m³",
+  "2.5 × 1,000 = 2,500 cm³   (1 dm³ = 1,000 cm³)",
+  "3.5 × 1,000 = 3,500 mL   (1 L = 1,000 mL)",
+  "250 ÷ 100 = 2.5 L   (1 L = 100 cL)",
+  "4,500 ÷ 1,000 = 4.5 L   (1 L = 1,000 mL)",
+  "6.2 × 1,000 = 6,200 g   (1 kg = 1,000 g)",
+  "850 ÷ 1,000 = 0.85 kg   (1 kg = 1,000 g)",
+  "3.2 × 1,000 = 3,200 kg   (1 t = 1,000 kg)",
+  "7 dm³ = 7 L   (equivalencia directa: 1 dm³ = 1 L)",
+  "3,500 mL ÷ 1,000 = 3.5 L = 3.5 dm³",
+  "0.8 × 1,000 = 800 L   (1 m³ = 1,000 L)"
+];
+
+const corrects = new Array(18).fill(false);
+
+function check(i) {
+  const inp = document.getElementById('inp' + i);
+  const fb  = document.getElementById('fb'  + i);
+  const val = parseFloat(inp.value);
+  if (isNaN(val)) {
+    fb.className = 'feedback wrong';
+    fb.textContent = 'Por favor ingresa un número.';
+    return;
+  }
+  const ok = Math.abs(val - answers[i]) < 0.00001;
+  corrects[i] = ok;
+  if (ok) {
+    fb.className = 'feedback correct';
+    fb.textContent = '✔ ¡Correcto!  ' + hints[i];
+    inp.style.borderColor = '#3a9a30';
+  } else {
+    fb.className = 'feedback wrong';
+    fb.textContent = '✘ Incorrecto.  Pista: ' + hints[i];
+    inp.style.borderColor = '#cc3333';
+  }
+  updateScore();
+}
+
+function updateScore() {
+  const total = corrects.filter(Boolean).length;
+  document.getElementById('scorebar').classList.add('visible');
+  document.getElementById('score-num').textContent = total + ' / 18';
+}
+
+function showAll() {
+  for (let i = 0; i < 18; i++) {
+    if (!corrects[i]) {
+      const inp = document.getElementById('inp' + i);
+      const fb  = document.getElementById('fb'  + i);
+      inp.value = answers[i];
+      inp.style.borderColor = '#1565a7';
+      fb.className = 'feedback correct';
+      fb.textContent = 'Respuesta: ' + answers[i] + '.  ' + hints[i];
+      corrects[i] = true;
+    }
+  }
+  updateScore();
+}
+</script>
+</body>
+</html>
